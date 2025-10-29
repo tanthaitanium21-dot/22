@@ -1,0 +1,93 @@
+﻿body {
+font-family: 'Sarabun', sans-serif;
+background-color: #f4f7f9;
+color: #334155;
+}
+.tab-active {
+border-color: #3b82f6;
+color: #3b82f6;
+font-weight: 700;
+}
+.config-card {
+background-color: white;
+border-radius: 0.75rem;
+padding: 1.5rem;
+box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+border-left: 4px solid #3b82f6;
+transition: all 0.2s ease-in-out;
+}
+.config-card:hover {
+transform: translateY(-2px);
+box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.07), 0 4px 6px -2px rgb(0 0 0 / 0.07);
+}
+.circuit-container {
+background-color: #f8fafc;
+padding: 1rem;
+border-radius: 0.5rem;
+margin-top: 1rem;
+border: 1px solid #e2e8f0;
+}
+.form-input {
+border-radius: 0.5rem;
+border-color: #cbd5e1;
+transition: all 0.2s ease-in-out;
+}
+.form-input:focus {
+--tw-ring-color: rgba(59, 130, 246, 0.4);
+--tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+--tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+border-color: #3b82f6;
+}
+.btn {
+border-radius: 0.5rem;
+font-weight: 700;
+padding-top: 0.75rem;
+padding-bottom: 0.75rem;
+transition: all 0.3s ease;
+box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+display: inline-flex;
+align-items: center;
+justify-content: center;
+}
+.btn:disabled {
+opacity: 0.7;
+cursor: not-allowed;
+}
+.btn-primary {
+background-image: linear-gradient(to right, #3b82f6, #2563eb);
+color: white;
+}
+.btn-primary:hover:not(:disabled) {
+transform: translateY(-1px);
+box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+.btn-secondary {
+background-color: #475569;
+color: white;
+}
+.btn-secondary:hover:not(:disabled) {
+background-color: #334155;
+transform: translateY(-1px);
+}
+/* *** CSS V5.0 ที่เพิ่มเข้ามา ***
+*/
+.card-new {
+border-left: 4px solid #0ea5e9;
+background-color: #f7fcff;
+}
+.card-new-title {
+color: #0369a1;
+}
+.option-v5 {
+background-color: #f0fdf4;
+color: #15803d;
+font-weight: 500;
+}
+@media print {
+body * { visibility: hidden; }
+#print-area, #print-area * { visibility: visible; }
+#print-area { display: block; position: absolute; left: 0; top: 0; width: 100%; }
+.no-print { display: none; }
+}
+

@@ -1,0 +1,426 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>'ราคากลาง'งานไฟฟ้า V5.0 (Refactored)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- เชื่อมโยงไฟล์ CSS ภายนอก (ไฟล์ที่ 2) -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased">
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-10 no-print">
+            <h1 class="text-5xl font-bold text-blue-600 tracking-tight">'ราคากลาง'งานไฟฟ้าภายในบ้าน1 <span class="text-3xl text-amber-500">V5.0</span></h1>
+            <p class="text-xl text-slate-500 mt-2">โปรแกรมคำนวณสำหรับช่างไฟฟ้ายุคใหม่ (Refactored)</p>
+        </header>
+        
+        <!-- ... โค้ด HTML ทั้งหมด ... -->
+        
+        <div class="mb-6 no-print">
+            <div class="config-card">
+                <h2 class="text-2xl font-bold text-blue-600 border-b-2 border-slate-200 pb-2 mb-4">ข้อมูลโครงการ</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="project_name" class="block text-sm font-medium text-slate-600">ชื่อโครงการ</label>
+                        <input type="text" id="project_name" class="form-input mt-1 block w-full" placeholder="เช่น บ้านคุณสมชาย">
+                    </div>
+                    <div>
+                        <label for="customer_name" class="block text-sm font-medium text-slate-600">ชื่อลูกค้า</label>
+                        <input type="text" id="customer_name" class="form-input mt-1 block w-full" placeholder="ชื่อ-นามสกุล">
+                    </div>
+                    <div>
+                        <label for="report_date" class="block text-sm font-medium text-slate-600">วันที่</label>
+                        <input type="date" id="report_date" class="form-input mt-1 block w-full">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 space-y-6">
+
+                <h2 class="text-2xl font-bold text-blue-600 border-b-2 border-slate-200 pb-2">1. ระบุรายละเอียดงาน</h2>
+
+                <!-- V4.1 Card: เต้ารับไฟฟ้า (ผสาน V5.0) -->
+                <div class="config-card">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="M18 13v-2.5"/><path d="M18 10V6a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v4"/><path d="M6 10.5V13"/><path d="M2 13h20"/><path d="M6 13v2.5"/><path d="M6 18h12"/></svg>
+                        <span>งานเต้ารับไฟฟ้า</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="socket_circuits" class="block text-sm font-medium text-slate-600">จำนวนวงจรเต้ารับ</label>
+                            <input type="number" id="socket_circuits" class="form-input mt-1 block w-full" placeholder="0" min="0">
+                        </div>
+                        <div>
+                            <label for="socket_type" class="block text-sm font-medium text-slate-600">รูปแบบติดตั้ง</label>
+                            <select id="socket_type" class="form-input mt-1 block w-full">
+                                <option value="surface_vaf">เดินลอย ตีกิ๊ป (VAF) [V4.1]</option>
+                                <option value="surface_pvc">เดินในท่อ PVC ลอย [V4.1]</option>
+                                <option value="concealed_pvc">เดินในท่อ PVC ฝังผนัง [V4.1]</option>
+                                <option value="surface_emt">เดินในท่อ EMT ลอย [V4.1]</option>
+                                <!-- V5.0 ADD-ON (Module 2) -->
+                                <option value="surface_pvc_white_rail" class="option-v5">เดินในราง PVC ขาว (V5.0)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="socket_circuits_container" class="mt-4 space-y-4"></div>
+                </div>
+
+                <!-- V4.1 Card: แสงสว่าง (ผสาน V5.0) -->
+                <div class="config-card">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M15 14c.2-1 .7-1.7 1.5-2.5C17.7 10.2 18 9 18 7c0-2.2-1.8-4-4-4S10 4.8 10 7c0 2 1.3 4.3 2.5 6 .8.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                        <span>งานแสงสว่าง</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="light_circuits" class="block text-sm font-medium text-slate-600">จำนวนวงจรแสงสว่าง</label>
+                            <input type="number" id="light_circuits" class="form-input mt-1 block w-full" placeholder="0" min="0">
+                        </div>
+                        <div>
+                            <label for="light_type" class="block text-sm font-medium text-slate-600">รูปแบบติดตั้ง</label>
+                            <select id="light_type" class="form-input mt-1 block w-full">
+                                <option value="surface_pvc">เดินในท่อ PVC ลอย [V4.1]</option>
+                                <option value="concealed_pvc">เดินในท่อ PVC ฝังฝ้า/ผนัง [V4.1]</option>
+                                <option value="surface_emt">เดินในท่อ EMT ลอย [V4.1]</option>
+                                <!-- V5.0 ADD-ON (Module 2) -->
+                                <option value="surface_pvc_white_rail" class="option-v5">เดินในราง PVC ขาว (V5.0)</option>
+                            </select>
+                        </div>
+                        <!-- V5.0 ADD-ON (Module 6) -->
+                        <div class="md:col-span-2">
+                             <label for="light_fixture_type" class="block text-sm font-medium text-slate-600">ประเภทโคมไฟ/หลอดไฟ (V5.0)</label>
+                            <select id="light_fixture_type" class="form-input mt-1 block w-full">
+                                <option value="led_e27" class="option-v5">โคมดาวน์ไลท์ + หลอด LED E27 (V5.0)</option>
+                                <option value="led_panel" class="option-v5">โคมไฟฝังฝ้า LED สำเร็จรูป (V5.0)</option>
+                                <option value="t8_set" class="option-v5">ชุดโคมไฟฟลูออเรสเซนต์ T8 (V5.0)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="light_circuits_container" class="mt-4 space-y-4"></div>
+                </div>
+
+                <!-- V4.1 Card: เครื่องใช้ไฟฟ้า (ผสาน V5.0) -->
+                <div class="config-card">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M12 2a2.828 2.828 0 1 0 4 4L7.5 16.5a2.828 2.828 0 1 0-4 4L16.5 7.5a2.828 2.828 0 1 0 4-4Z"/></svg>
+                        <span>งานติดตั้งเครื่องใช้ไฟฟ้าและอื่นๆ</span>
+                    </h3>
+                    <div class="space-y-4">
+                        <div>
+                            <h4 class="font-semibold text-slate-800 border-b pb-2">งานติดตั้งเครื่องใช้ไฟฟ้า (พร้อมเดินสาย)</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2 mt-2">
+                                <!-- ... (Heater, AC, Fan - V4.1) ... -->
+                                <div><label for="heater_units" class="block text-sm font-medium text-slate-600">เครื่องทำน้ำอุ่น (เครื่อง) [V4.1]</label><input type="number" id="heater_units" class="form-input mt-1 block w-full" placeholder="0" min="0"></div>
+                                <div><label for="heater_distance" class="block text-sm font-medium text-slate-600">ระยะสายไฟน้ำอุ่น (ม./เครื่อง) [V4.1]</label><input type="number" id="heater_distance" class="form-input mt-1 block w-full" placeholder="15" min="0"></div>
+                                <div class="md:col-span-2 flex items-center mt-1"><input type="checkbox" id="heater_exclude_hoses" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"><label for="heater_exclude_hoses" class="ml-2 block text-sm font-medium text-slate-700">ไม่รวมสายน้ำดี [V4.1]</label></div>
+                                <div><label for="ac_units" class="block text-sm font-medium text-slate-600">เครื่องปรับอากาศ (เครื่อง) [V4.1]</label><input type="number" id="ac_units" class="form-input mt-1 block w-full" placeholder="0" min="0"></div>
+                                <div><label for="ac_distance" class="block text-sm font-medium text-slate-600">ระยะสายไฟแอร์ (ม./เครื่อง) [V4.1]</label><input type="number" id="ac_distance" class="form-input mt-1 block w-full" placeholder="15" min="0"></div>
+                                <div><label for="pump_units" class="block text-sm font-medium text-slate-600">ปั๊มน้ำ (เครื่อง) [V4.1]</label><input type="number" id="pump_units" class="form-input mt-1 block w-full" placeholder="0" min="0"></div>
+                                <div><label for="fan_units" class="block text-sm font-medium text-slate-600">พัดลมเพดาน/ดูดอากาศ (เครื่อง) [V4.1]</label><input type="number" id="fan_units" class="form-input mt-1 block w-full" placeholder="0" min="0"></div>
+                            </div>
+                        </div>
+                        <div class="pt-4 border-t">
+                             <!-- ... (LAN, TV, CCTV - V4.1) ... -->
+                            <h4 class="font-semibold text-slate-800 border-b pb-2">งานระบบแรงดันต่ำและสื่อสาร [V4.1]</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                <div><label for="lan_points" class="block text-sm font-medium text-slate-600">จุด LAN (Cat6)</label><input type="number" id="lan_points" class="form-input mt-1 block w-full" placeholder="0" min="0"></div>
+                                <div><label for="lan_distance" class="block text-sm font-medium text-slate-600">ระยะเดินสาย LAN (รวมทุกจุด)</label><input type="number" id="lan_distance" class="form-input mt-1 block w-full" placeholder="0" min="0"></div>
+                                <div><label for="tv_points" class="block text-sm font-medium text-slate-600">จุด TV (RG6)</label><input type="number" id="tv_points" class="form-input mt-1 block w-full" placeholder="0" min="0"></div>
+                                <div><label for="tv_distance" class="block text-sm font-medium text-slate-600">ระยะเดินสาย TV (รวมทุกจุด)</label><input type="number" id="tv_distance" class="form-input mt-1 block w-full" placeholder="0" min="0"></div>
+                                <div class="md:col-span-2"><label for="cctv_points" class="block text-sm font-medium text-slate-600">จุดกล้องวงจรปิด (CCTV)</label><input type="number" id="cctv_points" class="form-input mt-1 block w-full" placeholder="0" min="0"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- V4.1 Card: เดินสายเฉพาะจุด (AC/Heater) -->
+                <div class="config-card">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M12 18a6 6 0 0 0 6-6 6 6 0 0 0-6-6 6 6 0 0 0-6 6 6 6 0 0 0 6 6v0Z"/><path d="M2 12h20"/></svg> <!-- *** BUG FIXED *** ไอคอนนี้ถูกแก้ไขแล้ว -->
+                        <span>งานเดินสายไฟเฉพาะจุด (แอร์/น้ำอุ่น) [V4.1]</span>
+                    </h3>
+                    <div class="space-y-4 pt-4 border-t"><h4 class="font-semibold text-slate-800 border-b pb-2">งานเดินสายไฟเครื่องปรับอากาศ</h4><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><div><label for="ac_wiring_units" class="block text-sm font-medium text-slate-600">จำนวนเครื่อง</label><input type="number" id="ac_wiring_units" class="form-input mt-1 block w-full" placeholder="0" min="0"></div></div><div id="ac_wiring_circuits_container" class="mt-4 space-y-4"></div></div>
+                    <div class="space-y-4 pt-4 border-t mt-6"><h4 class="font-semibold text-slate-800 border-b pb-2">งานเดินสายไฟเครื่องทำน้ำอุ่น</h4><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><div><label for="heater_wiring_units" class="block text-sm font-medium text-slate-600">จำนวนเครื่อง</label><input type="number" id="heater_wiring_units" class="form-input mt-1 block w-full" placeholder="0" min="0"></div></div><div id="heater_wiring_circuits_container" class="mt-4 space-y-4"></div></div>
+                </div>
+
+                <!-- V5.0 ADD-ON (Module 3) -->
+                <div class="config-card card-new">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3 card-new-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M12 2a2.828 2.828 0 1 0 4 4L7.5 16.5a2.828 2.828 0 1 0-4 4L16.5 7.5a2.828 2.828 0 1 0 4-4Z"/></svg>
+                        <span>งานเดินสายไฟปั๊มน้ำ (V5.0)</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="v5_pump_distance" class="block text-sm font-medium text-slate-600">ระยะทาง (เมตร)</label>
+                            <input type="number" id="v5_pump_distance" class="form-input mt-1 block w-full" placeholder="0" min="0">
+                        </div>
+                        <div>
+                            <label for="v5_pump_install_type" class="block text-sm font-medium text-slate-600">รูปแบบติดตั้ง (V5.0)</label>
+                            <select id="v5_pump_install_type" class="form-input mt-1 block w-full">
+                                <option value="vct_clip">เดินสาย VCT ตีกิ๊ป (V5.0)</option>
+                                <option value="nyy_bury">เดินสาย NYY ฝังดิน (V5.0)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- V4.1 Card: ตู้ควบคุม -->
+                <div class="config-card">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 8h10"/><path d="M7 12h4"/><path d="m14 17 2-2-2-2"/><path d="M7 16h5"/></svg>
+                        <span>ตู้ควบคุมและเบรกเกอร์ [V4.1]</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end"><div><label for="cu_replacement" class="block text-sm font-medium text-slate-600">เปลี่ยนตู้คอนซูมเมอร์ยูนิต (CU)</label><select id="cu_replacement" class="form-input mt-1 block w-full"><option value="none">-- ไม่เปลี่ยน --</option><option value="4_slot">4 ช่อง</option><option value="6_slot">6 ช่อง</option><option value="8_slot">8 ช่อง</option><option value="10_slot">10 ช่อง</option><option value="12_slot">12 ช่อง</option></select></div><div class="space-y-2"><label class="flex items-center"><input type="checkbox" id="install_ground" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"><span class="ml-2 text-slate-700">ติดตั้งหลักดินใหม่</span></label><div><label for="ground_distance" class="block text-xs font-medium text-slate-500">ระยะสายดินไปตู้ไฟ (เมตร)</label><input type="number" id="ground_distance" class="form-input mt-1 block w-full sm:text-sm" placeholder="0" min="0"></div></div></div>
+                    <div class="mt-4 pt-4 border-t"><h4 class="text-md font-semibold text-slate-800">เพิ่มเบรกเกอร์ลูกย่อย (MCB)</h4><div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-2"><div><label for="mcb_16a" class="block text-xs font-medium text-slate-500">16A (แสงสว่าง)</label><input type="number" id="mcb_16a" class="form-input mt-1 block w-full sm:text-sm" placeholder="0" min="0"></div><div><label for="mcb_20a" class="block text-xs font-medium text-slate-500">20A (เต้ารับ/แอร์)</label><input type="number" id="mcb_20a" class="form-input mt-1 block w-full sm:text-sm" placeholder="0" min="0"></div><div><label for="mcb_32a" class="block text-xs font-medium text-slate-500">32A (น้ำอุ่น/ปั๊ม)</label><input type="number" id="mcb_32a" class="form-input mt-1 block w-full sm:text-sm" placeholder="0" min="0"></div></div></div>
+                </div>
+                
+                <!-- V4.1 Card: งานบริการ -->
+                <div class="config-card">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                        <span>งานบริการและตรวจซ่อม [V4.1]</span>
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"><label class="flex items-start p-3 bg-slate-50 rounded-lg border has-[:checked]:bg-blue-50 has-[:checked]:border-blue-400"><input type="checkbox" id="service_inspection" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mt-1"><span class="ml-3 text-sm"><span class="font-semibold text-slate-800">ตรวจเช็คระบบไฟฟ้าประจำปี</span><p class="text-slate-500">ตรวจสอบความปลอดภัยโดยรวม</p></span></label><label class="flex items-start p-3 bg-slate-50 rounded-lg border has-[:checked]:bg-blue-50 has-[:checked]:border-blue-400"><input type="checkbox" id="service_leak_find" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mt-1"><span class="ml-3 text-sm"><span class="font-semibold text-slate-800">ค้นหาจุดไฟฟ้ารั่ว</span><p class="text-slate-500">แก้ปัญหาค่าไฟสูง, อันตราย</p></span></label><label class="flex items-start p-3 bg-slate-50 rounded-lg border has-[:checked]:bg-blue-50 has-[:checked]:border-blue-400"><input type="checkbox" id="service_trip_find" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mt-1"><span class="ml-3 text-sm"><span class="font-semibold text-slate-800">ตรวจสอบเบรกเกอร์ทริป</span><p class="text-slate-500">หาสาเหตุไฟดับบ่อย</p></span></label><div class="flex items-center space-x-2 p-3 bg-slate-50 rounded-lg border"><label for="service_lamp_replace" class="text-sm font-semibold text-slate-800">เปลี่ยนหลอดไฟ</label><input type="number" id="service_lamp_replace" class="form-input block w-full sm:text-sm" placeholder="0" min="0"><span class="text-sm text-slate-600">จุด</span></div></div>
+                </div>
+
+                <!-- === V5.0 NEW MODULES START === -->
+
+                <!-- V5.0 NEW (Module 1) -->
+                <div class="config-card card-new">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3 card-new-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        <span>(V5.0) Module 1: งานเดินสายเมนไฟฟ้าภายนอก</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <h4 class="font-semibold text-blue-800">ส่วนการเลือกเสาไฟฟ้า</h4>
+                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-2">
+                                <div><label for="v5_pole_1rack" class="text-sm">เสาแร็ค 1 ชุด (ต้น)</label><input type="number" id="v5_pole_1rack" class="form-input mt-1 w-full" value="0" min="0"></div>
+                                <div><label for="v5_pole_2rack" class="text-sm">เสาแร็ค 2 ชุด (ต้น)</label><input type="number" id="v5_pole_2rack" class="form-input mt-1 w-full" value="0" min="0"></div>
+                                <div><label for="v5_pole_3rack" class="text-sm">เสาแร็ค 3 ชุด (ต้น)</label><input type="number" id="v5_pole_3rack" class="form-input mt-1 w-full" value="0" min="0"></div>
+                                <div><label for="v5_pole_4rack" class="text-sm">เสาแร็ค 4 ชุด (ต้น)</label><input type="number" id="v5_pole_4rack" class="form-input mt-1 w-full" value="0" min="0"></div>
+                            </div>
+                            <div class="mt-3">
+                                <label for="v5_pole_height" class="text-sm">ความสูงเสาไฟฟ้า (ทุกต้น)</label>
+                                <select id="v5_pole_height" class="form-input mt-1 block w-full">
+                                    <option value="none">-- ไม่ติดตั้งเสา (ใช้เสาเดิม) --</option>
+                                    <option value="6m">6.0 เมตร</option>
+                                    <option value="8m">8.0 เมตร</option>
+                                    <option value="9m">9.0 เมตร</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                            <h4 class="font-semibold text-blue-800">ส่วนการเลือกสายเมน</h4>
+                             <div class="mt-2">
+                                <label class="flex items-center"><input type="checkbox" id="v5_is_pea_area" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"><span class="ml-2 text-sm text-slate-700">อยู่ในเขต กฟภ. (PEA) (อนุญาตให้ใช้สาย Aluminium)</span></label>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+                                <div>
+                                    <label for="v5_main_cable_type" class="text-sm">ชนิดสายเมน</label>
+                                    <select id="v5_main_cable_type" class="form-input mt-1 block w-full">
+                                        <option value="thw_copper_10">ทองแดง (THW) 10 ตร.มม. (5-15A)</option>
+                                        <option value="thw_copper_25">ทองแดง (THW) 25 ตร.มม. (15-45A)</option>
+                                        <option value="thw_copper_35">ทองแดง (THW) 35 ตร.มม. (30-100A)</option>
+                                        <option value="thw_alum_25" class="option-v5">อะลูมิเนียม (THW-A) 25 ตร.มม. (15-45A) - (กฟภ.)</option>
+                                        <option value="thw_alum_50" class="option-v5">อะลูมิเนียม (THW-A) 50 ตร.มม. (30-100A) - (กฟภ.)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="v5_main_cable_dist" class="text-sm">ระยะทางสายเมน (เมตร)</label>
+                                    <input type="number" id="v5_main_cable_dist" class="form-input mt-1 w-full" placeholder="0" min="0">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- V5.0 NEW (Module 4) -->
+                <div class="config-card card-new">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3 card-new-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M12 22a2 2 0 0 0 2-2v-1h-4v1a2 2 0 0 0 2 2z"/><path d="M6 15a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3H6v3z"/><path d="M6 12V9c0-3.3 2.7-6 6-6s6 2.7 6 6v3H6z"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+                        <span>(V5.0) Module 4: งานติดตั้ง EV Charger</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="v5_ev_install_type" class="block text-sm font-medium text-slate-600">รูปแบบการติดตั้ง</Tabel>
+                            <select id="v5_ev_install_type" class="form-input mt-1 block w-full">
+                                <option value="none">-- ไม่ติดตั้ง (ประเมินเฉพาะเดินสาย) --</option>
+                                <option value="use_existing_meter">พ่วงกับมิเตอร์เดิม</option>
+                                <option value="request_tou_meter">ขอติดตั้งมิเตอร์ลูกที่ 2 (TOU)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="v5_ev_charger_power" class="block text-sm font-medium text-slate-600">กำลังไฟของเครื่องชาร์จ</label>
+                            <select id="v5_ev_charger_power" class="form-input mt-1 block w-full">
+                                <option value="7.4kw">7.4 kW (1 เฟส)</option>
+                                <option value="22kw">22 kW (3 เฟส)</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="v5_ev_cable_dist" class="block text-sm font-medium text-slate-600">ระยะทางเดินสาย (เมตร)</label>
+                            <input type="number" id="v5_ev_cable_dist" class="form-input mt-1 block w-full" placeholder="0" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- V5.0 NEW (Module 5) -->
+                <div class="config-card card-new">
+                    <h3 class="text-xl font-bold mb-4 text-slate-700 flex items-center gap-3 card-new-title">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-blue-500"><path d="M10.2 2.2c-1.1.2-2 .8-2.7 1.7L2 9.4c-.6.8-.9 1.8-.9 2.8v5.4c0 1.7 1.3 3 3 3h12.8c.8 0 1.5-.3 2.1-.9l4.1-4.1c.6-.6.9-1.3.9-2.1V9c0-1-.5-1.9-1.3-2.6l-5-3.9c-.7-.5-1.5-.8-2.4-.8H13c-.5 0-1 .1-1.4.2z"/><path d="m21.6 11.2-5.4 5.4"/><path d="m6.4 12.8 4.4-4.4"/><path d="M12 22.8V20"/><path d="M12 14v-4"/><path d="M4 20h4"/><path d="M16 20h4"/><path d="M10 4.2V6"/><path d="M14 6V4.2"/></svg>
+                        <span>(V5.0) Module 5: งานรื้อถอนและย้ายแนว</span>
+                    </h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="v5_remove_light" class="block text-sm font-medium text-slate-600">รื้อถอนดวงโคม (จุด)</label>
+                            <input type="number" id="v5_remove_light" class="form-input mt-1 block w-full" placeholder="0" min="0">
+                        </div>
+                        <div>
+                            <label for="v5_remove_socket" class="block text-sm font-medium text-slate-600">รื้อถอนเต้ารับ/สวิตช์ (จุด)</label>
+                            <input type="number" id="v5_remove_socket" class="form-input mt-1 block w-full" placeholder="0" min="0">
+                        </div>
+                        <div>
+                            <label for="v5_remove_ac" class="block text-sm font-medium text-slate-600">รื้อถอนแอร์ (เครื่อง)</label>
+                            <input type="number" id="v5_remove_ac" class="form-input mt-1 block w-full" placeholder="0" min="0">
+                        </div>
+                        <div class="col-span-2 md:col-span-3">
+                            <label for="v5_remove_wire" class="block text-sm font-medium text-slate-600">รื้อถอนสาย/ท่อ (เมตร)</label>
+                            <input type="number" id="v5_remove_wire" class="form-input mt-1 block w-full" placeholder="0" min="0">
+                        </div>
+                        <div class="col-span-2 md:col-span-3 mt-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" id="v5_remove_patch" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="ml-2 text-sm font-medium text-slate-700">รวมค่าแรงอุด/ซ่อม/ฉาบผนังหลังรื้อถอน</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- === V5.0 NEW MODULES END === -->
+
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sticky top-8">
+                <section class="bg-white p-6 rounded-lg shadow-lg mb-6">
+                    <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-600">2. ตั้งค่าการคำนวณ</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="province_selector" class="block text-sm font-medium text-slate-600">เลือกจังหวัด</label>
+                            <select id="province_selector" class="form-input mt-1 block w-full"></select>
+                        </div>
+                        <div>
+                            <label for="material_quality" class="block text-sm font-medium text-slate-600">คุณภาพวัสดุ</label>
+                            <select id="material_quality" class="form-input mt-1 block w-full">
+                                <option value="1.0">มาตรฐาน (เช่น Nano, Chang)</option>
+                                <option value="1.4">คุณภาพ (เช่น Panasonic)</option>
+                                <option value="1.8">พรีเมียม (เช่น Schneider)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="min_charge" class="block text-sm font-medium text-slate-600">ค่าบริการขั้นต่ำ (บาท) <span class="font-normal text-slate-400">(จะใช้เมื่อยอดไม่ถึง)</span></label>
+                            <input type="number" id="min_charge" value="1000" class="form-input mt-1 block w-full">
+                        </div>
+                        <div>
+                            <label for="wastage_factor" class="block text-sm font-medium text-slate-600">เผื่อวัสดุเสียหาย (%)</label>
+                            <input type="number" id="wastage_factor" value="0" class="form-input mt-1 block w-full">
+                        </div>
+                        <div>
+                            <label for="overhead_factor" class="block text-sm font-medium text-slate-600">ค่าดำเนินการ (%)</label>
+                            <input type="number" id="overhead_factor" value="0" class="form-input mt-1 block w-full">
+                        </div>
+                        <div>
+                            <label for="profit_factor" class="block text-sm font-medium text-slate-600">กำไร (%)</label>
+                            <input type="number" id="profit_factor" value="0" class="form-input mt-1 block w-full">
+                        </div>
+                        <div class="pt-2 border-t border-slate-200">
+                            <label class="flex items-center">
+                                <input type="checkbox" id="include_vat" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                                <span class="ml-2 text-sm font-medium text-slate-700">คิด VAT 7%</span>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+                <section class="bg-white p-6 rounded-xl shadow-xl">
+                    <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-600">สรุปราคาเบื้องต้น</h2>
+                    <div id="realtime-total" class="text-center py-4">
+                        <p id="total-display-label" class="text-lg text-slate-500">ยอดรวมสุทธิ</p>
+                        <p id="total-display" class="text-5xl font-bold text-slate-800 my-2">฿0.00</p>
+                    </div>
+                    <div class="mt-4 grid grid-cols-3 gap-3">
+                        <button id="calculate-btn" class="col-span-2 btn btn-primary text-lg">
+                            คำนวณและสร้างเอกสาร
+                        </button>
+                        <button id="reset-btn" class="btn btn-secondary text-lg">
+                            รีเซ็ต
+                        </button>
+                    </div>
+                </section>
+                <section id="price-editor-section" class="bg-white p-6 rounded-lg shadow-lg mt-6">
+                    <h2 class="text-2xl font-bold mb-4 border-b pb-2 text-blue-600">3. แก้ไขราคา (บาท)</h2>
+                    <div class="max-h-60 overflow-y-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-slate-50 sticky top-0">
+                                <tr>
+                                    <th class="p-2 text-left font-medium text-slate-500">รหัส</th>
+                                    <th class="p-2 text-left font-medium text-slate-500">ราคา/หน่วย</th>
+                                </tr>
+                            </thead>
+                            <tbody id="price-editor-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <section id="output-section" class="mt-12 bg-white p-6 rounded-lg shadow-lg hidden">
+            <div class="flex justify-between items-center border-b pb-2 mb-4 no-print">
+                <h2 class="text-2xl font-bold text-blue-600">4. เอกสารประมาณราคา</h2>
+                <div class="flex items-center gap-2">
+                    <button id="save-pdf-btn" class="no-print bg-red-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-700 transition-colors flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        บันทึก PDF
+                    </button>
+                    <button id="save-image-btn" class="no-print bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                        บันทึกภาพ
+                    </button>
+                    <button id="print-btn" class="no-print bg-gray-700 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-800 transition-colors flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        พิมพ์
+                    </button>
+                </div>
+            </div>
+            <p id="print-status" class="text-right text-sm h-5 mb-2"></p>
+            <div class="no-print">
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-6" aria-label="Tabs">
+                        <button class="tab-btn tab-active py-2 px-1 border-b-2 font-medium text-sm" data-tab="boq-combined">BOQ รวม</button>
+                        <button class="tab-btn py-2 px-1 border-b-2 font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="boq-labor">BOQ ค่าแรง</button>
+                        <button class="tab-btn py-2 px-1 border-b-2 font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="boq-material">BOQ ค่าวัสดุ</button>
+                        <button class="tab-btn py-2 px-1 border-b-2 font-medium text-sm text-gray-500 hover:text-gray-700 hover:border-gray-300" data-tab="purchase-order">ใบสั่งซื้อ</button>
+                    </nav>
+                </div>
+            </div>
+            <div id="report-content" class="mt-4"></div>
+        </section>
+
+        <footer class="text-center mt-12 text-xs text-gray-500 no-print">
+            <p id="citation-text">การคำนวณอ้างอิงตาม: บัญชีราคากลางค่าแรงงานจากกรมบัญชีกลาง, มาตรฐานการติดตั้งทางไฟฟ้าสำหรับประเทศไทย (วสท.), และราคาวัสดุโดยเฉลี่ย</p>
+        </footer>
+    </div>
+
+    <div id="print-area" class="hidden"></div>
+    
+    <!-- เชื่อมโยงไฟล์ JS ภายนอก (ไฟล์ที่ 3 และ 4) -->
+    <script src="app_data.js"></script>
+    <script src="app_logic.js"></script>
+</body>
+</html>
+
